@@ -36,6 +36,8 @@ jobs:
             --project-name=vocal_ai_studio build_app
           cp -r starter/lib build_app/
           cp starter/pubspec.yaml build_app/
+            - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
       - name: Install Android SDK 36
         run: |
           yes | sdkmanager --licenses
