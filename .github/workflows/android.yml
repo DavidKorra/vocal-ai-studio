@@ -36,7 +36,23 @@ jobs:
             --project-name=vocal_ai_studio build_app
           cp -r starter/lib build_app/
           cp starter/pubspec.yaml build_app/
-
+      - name: Install Android SDK 36
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build_app/android/app/build.gradle.kts")
+          if not p.exists():
+              p = Path("build_app/android/app/build.gradle")
+          s = p.read_text()
+          s = s.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
+          s = s.replace("compileSdkVersion flutter.compileSdkVersion", "compileSdkVersion 36")
+          if "compileSdk = 36" not in s and "compileSdkVersion 36" not in s:
+              raise SystemExit("compileSdk update failed")
+          p.write_text(s)
+          print("compileSdk updated to 36")
+          PY
       - name: Build APK
         working-directory: build_app
         run: |
